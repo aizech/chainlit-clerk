@@ -191,6 +191,40 @@
             </div>
 
             <div class="profile-section">
+                <div class="profile-section-title">Plan</div>
+                <div class="profile-field">
+                    <span class="profile-field-label">Current Plan</span>
+                    <span class="profile-field-value"><span class="profile-badge" id="plan-badge">Free</span></span>
+                </div>
+                <div class="profile-field">
+                    <span class="profile-field-label">Status</span>
+                    <span class="profile-field-value" id="sub-status">Active</span>
+                </div>
+                <div class="profile-field">
+                    <span class="profile-field-label">Features</span>
+                    <span class="profile-field-value" id="features">—</span>
+                </div>
+                <div class="profile-field" id="billing-manage-field" style="display:none;">
+                    <span class="profile-field-label">Billing</span>
+                    <span class="profile-field-value">
+                        <a href="/pricing" class="profile-badge" id="billing-manage-btn" style="text-decoration:none;">Manage Subscription</a>
+                    </span>
+                </div>
+            </div>
+
+            <div class="profile-section" id="payment-section" style="display:none;">
+                <div class="profile-section-title">Payment</div>
+                <div class="profile-field">
+                    <span class="profile-field-label">Method</span>
+                    <span class="profile-field-value" id="payment-method">—</span>
+                </div>
+                <div class="profile-field">
+                    <span class="profile-field-label">Expires</span>
+                    <span class="profile-field-value" id="payment-expires">—</span>
+                </div>
+            </div>
+
+            <div class="profile-section">
                 <div class="profile-section-title">Configuration</div>
                 <div class="profile-field">
                     <span class="profile-field-label">Theme</span>
@@ -208,6 +242,7 @@
 
             <div class="profile-actions">
                 <a href="/chat" class="btn btn-secondary">Back to Chat</a>
+                <a href="/pricing" class="btn btn-secondary" id="billing-btn">Upgrade to Pro</a>
                 <a href="/logout" class="btn btn-primary">Sign Out</a>
             </div>
         </div>
@@ -252,6 +287,30 @@
                     document.getElementById('role-field').style.display = 'flex';
                     document.getElementById('role').textContent = data.org_role;
                 }
+
+                // Plan info
+                const plan = data.plan || 'Free';
+                const planBadge = document.getElementById('plan-badge');
+                planBadge.textContent = plan;
+                if (plan === 'Pro') {
+                    planBadge.style.background = 'var(--ca1-surface-card-honeydew)';
+                }
+                document.getElementById('sub-status').textContent = data.subscription_status || 'Active';
+                const features = (data.features || []).join(', ');
+                document.getElementById('features').textContent = features || '—';
+
+                // Update billing button
+                const billingBtn = document.getElementById('billing-btn');
+                if (plan === 'Pro') {
+                    billingBtn.textContent = 'Manage Subscription';
+                } else {
+                    billingBtn.textContent = 'Upgrade to Pro';
+                }
+
+                // Show manage subscription button for Pro users
+                if (plan === 'Pro') {
+                    document.getElementById('billing-manage-field').style.display = 'flex';
+                }
             } catch (err) {
                 document.getElementById('profile-card').innerHTML = `
                     <div class="profile-error">
@@ -262,7 +321,26 @@
                 `;
             }
         }
+        async function loadBilling() {
+            try {
+                const res = await fetch('/api/billing');
+                if (!res.ok) return;
+                const data = await res.json();
+                if (data.payment_method) {
+                    document.getElementById('payment-section').style.display = 'block';
+                    const pm = data.payment_method;
+                    document.getElementById('payment-method').textContent =
+                        `${pm.brand} \u2022\u2022\u2022\u2022 ${pm.last4}`;
+                    document.getElementById('payment-expires').textContent =
+                        `${pm.exp_month}/${pm.exp_year}`;
+                }
+            } catch (err) {
+                // ignore
+            }
+        }
+
         loadProfile();
+        loadBilling();
     </script>
 </body>
 

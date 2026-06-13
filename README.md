@@ -1,6 +1,6 @@
 # Clerk + Chainlit Auth
 
-Chainlit chat application with Clerk authentication, a custom [Watunga](https://www.watunga.com) / [Corpus Analytica](https://www.corpusanalytica.com) themed login page, user profile page, and cookie-based JWT verification.
+Chainlit chat application with Clerk authentication, Stripe billing, a custom [Watunga](https://www.watunga.com) / [Corpus Analytica](https://www.corpusanalytica.com) themed login page, user profile page, and cookie-based JWT verification.
 
 ## How It Works
 
@@ -30,6 +30,8 @@ cp .env.example .env
 # CLERK_PUBLISHABLE_KEY=pk_...
 # CHAINLIT_AUTH_SECRET=any-random-secret-string
 # OAUTH_CLERK_DOMAIN=your-app.clerk.accounts.dev  (optional, has default)
+# STRIPE_SECRET_KEY=sk_test_...
+# CLERK_PRO_PRICE_ID=price_...
 ```
 
 ## 3. Run
@@ -57,16 +59,33 @@ App runs at `http://localhost:8000`
 ## 6. User Profile
 
 - Click **My Account** in the Chainlit header to open `/profile`
-- Displays name, username, email, user ID, status, and avatar image
+- Displays name, username, email, user ID, status, avatar image, **plan**, and **payment method**
 - Fetches full profile from Clerk Backend API when JWT claims are incomplete
+
+## 7. Billing
+
+- Navigate to `/pricing` to view plans
+- **Free** ($0/mo): up to 2 agents, standard tools, basic support
+- **Pro** ($9/mo): unlimited agents, special agents, advanced tools, premium functions, priority support
+- Click **Upgrade** on the Pro card to start a Stripe Checkout session
+- The profile page shows your current plan, subscription status, and features
+- Free users are nudged to upgrade after exceeding their 2-agent limit in chat
+
+### Billing Setup
+
+1. In the Clerk Dashboard, go to **Billing** and connect your Stripe account
+2. Create a **Pro** plan with a $9/mo price and note the Stripe Price ID
+3. Set `CLERK_PRO_PRICE_ID` in your `.env` to the Stripe Price ID (e.g. `price_...`)
+4. Set `STRIPE_SECRET_KEY` in your `.env` to your Stripe secret key
+5. Clerk handles subscription sync via its own Stripe webhooks — plan info is stored in user `public_metadata` and read by the backend
 
 ## Roadmap
 
 | Priority | Feature | Description |
 |----------|---------|-------------|
 | P1 | **Organizations & Roles** | Use [Clerk Organizations](https://clerk.com/docs/organizations/overview) for multi-user teams. Gate `/chat` access by `org_membership` in `header_auth_callback`. Show `org_id`, `org_role`, and member count on the profile page. |
-| P1 | **Entitlements (Billing)** | Leverage Clerk's built-in billing/entitlements. Store plan tier (`free`, `pro`, `enterprise`) in Clerk `publicMetadata`. Gate AI model access and usage limits via `verify_clerk_token` + metadata checks in `home.py`. |
-| P2 | **Usage Tracking** | Track messages per user/org per day. Expose `/api/usage` for the frontend. Block requests once the plan limit (stored in Clerk metadata) is reached. |
+| ~~P1~~ | ~~**Entitlements (Billing)**~~ | ~~Done — Stripe-powered billing with Free / Pro plans, pricing page, plan display in profile, and chat gating.~~ |
+| P2 | **Usage Tracking** | Track messages per user/org per day. Expose `/api/usage` for the frontend. Block requests once the plan limit is reached. |
 | P2 | **Invitations & Onboarding** | Add org invite flows via [Clerk Invitations](https://clerk.com/docs/organizations/invitations). Custom `/invite` page styled with CA1. |
 | P3 | **Admin Dashboard** | Build `/admin` page for org admins to manage members, view usage, and upgrade/downgrade plans via Clerk metadata updates. |
 
@@ -84,7 +103,7 @@ User → / (custom login.html)
    header_auth_callback reads cookie
          ↓
    Verify JWT against Clerk JWKS
-   (fallback: Clerk Backend API for name/email/picture)
+   (fallback: Clerk Backend API for name/email/picture/plan)
          ↓
    Authenticated Chainlit session
 
@@ -94,24 +113,37 @@ User → /profile
          ↓
    Verify JWT + Clerk Backend API fallback
          ↓
-   Profile page (name, email, avatar, status)
+   Profile page (name, email, avatar, status, plan, payment)
+
+User → /pricing
+         ↓
+   Pricing table (Free vs Pro)
+         ↓
+   Click Upgrade → POST /api/checkout
+         ↓
+   Stripe Checkout session created
+         ↓
+   Redirect to Stripe hosted checkout
+         ↓
+   Payment complete → Clerk webhooks update metadata
 ```
 
 ## Files
 
 ```
 chainlit-clerk/
-├── main.py                    # FastAPI app: serves login, mounts Chainlit, /api/me, /profile
-├── home.py                    # Chainlit entry point: auth callbacks, session setup
-├── auth.py                    # Shared Clerk JWT verification + Backend API fetch
+├── main.py                    # FastAPI app: login, Chainlit, /api/me, /profile, /pricing, billing routes
+├── home.py                    # Chainlit entry point: auth callbacks, session setup, plan gating
+├── auth.py                    # Shared Clerk JWT verification + Backend API fetch + billing helpers
 ├── requirements.txt           # Python dependencies
 ├── .env.example               # Environment template
 ├── .chainlit/
 │   └── config.toml            # Chainlit config: theme, logo, avatar, header links, custom JS
 └── public/
     ├── login.html             # Custom Clerk login page (CA1 theme)
-    ├── profile.html           # User profile page (CA1 theme)
-    ├── ca1-theme.css          # CA1 design system CSS (shared by login + profile)
+    ├── profile.html           # User profile page with plan + payment (CA1 theme)
+    ├── pricing.html           # Pricing table: Free vs Pro plans (CA1 theme)
+    ├── ca1-theme.css          # CA1 design system CSS (shared by all pages)
     ├── theme.json             # Chainlit Shadcn theme (CA1 colors, light + dark mode)
     ├── chainlit-custom.js     # Chainlit JS overrides: color patch, username → profile nav
     ├── logo.svg               # App logo (used in Chainlit header + favicon)

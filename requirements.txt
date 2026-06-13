@@ -5,3 +5,4 @@ python-jose[cryptography]>=3.3.0
 requests>=2.31.0
 python-dotenv
 python-multipart
+stripe>=8.0

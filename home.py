@@ -3,7 +3,7 @@ from typing import Optional
 
 import chainlit as cl
 
-from auth import fetch_clerk_user, parse_cookie, verify_clerk_token
+from auth import fetch_clerk_user, fetch_clerk_user_billing, parse_cookie, verify_clerk_token
 
 
 @cl.header_auth_callback
@@ -30,13 +30,18 @@ def header_auth_callback(headers: dict) -> Optional[cl.User]:
             name = name or profile.get("name", "")
             email = email or profile.get("email", "")
 
+    # Fetch billing plan info
+    billing = fetch_clerk_user_billing(user_id)
+
     return cl.User(
         identifier=email or user_id,
         metadata={
             "name": name,
             "email": email,
             "provider": "clerk",
-            "clerk_user_id": user_id
+            "clerk_user_id": user_id,
+            "plan": billing.get("plan", "Free"),
+            "features": billing.get("features", []),
         }
     )
 
@@ -73,6 +78,8 @@ async def on_chat_start():
     email = user.metadata.get('email', '')
     cl.user_session.set("name", name)
     cl.user_session.set("email", email)
+    cl.user_session.set("plan", user.metadata.get('plan', 'Free'))
+    cl.user_session.set("agent_count", 0)
 
 
 @cl.on_message
@@ -83,6 +90,20 @@ async def on_message(message: cl.Message):
     if not user:
         await cl.Message(content="Authentication required").send()
         return
+
+    plan = user.metadata.get('plan', 'Free')
+
+    if plan == 'Free':
+        count = cl.user_session.get('agent_count', 0) + 1
+        cl.user_session.set('agent_count', count)
+        if count > 2:
+            nudge = (
+                "You've reached your Free plan limit of 2 agents. "
+                "**[Upgrade to Pro](/pricing)** for unlimited agents, "
+                "special tools, and premium functions."
+            )
+            await cl.Message(content=nudge).send()
+            return
 
     response = f"Hello {user.metadata.get('name', 'User')}! You said: {message.content}"
     await cl.Message(content=response).send()

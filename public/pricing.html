@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pricing — Corpus Analytica</title>
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+    <link rel="stylesheet" href="/public/ca1-theme.css">
+    <style>
+        .pricing-page {
+            min-height: 100vh;
+            background: var(--ca1-canvas);
+            padding: 2rem 1rem;
+        }
+
+        .pricing-nav {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            max-width: 960px;
+            margin: 0 auto 3rem;
+        }
+
+        .pricing-nav .logo {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-weight: 600;
+            font-size: 1.125rem;
+            color: var(--ca1-ink);
+            text-decoration: none;
+        }
+
+        .pricing-nav-links {
+            display: flex;
+            gap: 1.5rem;
+            align-items: center;
+        }
+
+        .pricing-nav-links a {
+            color: var(--ca1-muted);
+            text-decoration: none;
+            font-size: 0.875rem;
+            font-weight: 500;
+        }
+
+        .pricing-nav-links a:hover {
+            color: var(--ca1-ink);
+        }
+
+        .pricing-header {
+            text-align: center;
+            margin-bottom: 3rem;
+        }
+
+        .pricing-header h1 {
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--ca1-ink);
+            margin-bottom: 0.5rem;
+            letter-spacing: -0.02em;
+        }
+
+        .pricing-header p {
+            color: var(--ca1-muted);
+            font-size: 1rem;
+        }
+
+        .pricing-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 1.5rem;
+            max-width: 720px;
+            margin: 0 auto;
+        }
+
+        .pricing-card {
+            background: var(--ca1-surface-card-ghost);
+            border: 1px solid var(--ca1-hairline);
+            border-radius: var(--ca1-radius-xl);
+            padding: var(--ca1-space-xxl);
+            box-shadow: var(--ca1-shadow-md);
+            display: flex;
+            flex-direction: column;
+        }
+
+        .pricing-card.pro {
+            border: 2px solid var(--ca1-primary-active);
+            position: relative;
+        }
+
+        .pricing-badge {
+            position: absolute;
+            top: -12px;
+            right: 1.5rem;
+            background: var(--ca1-primary);
+            color: var(--ca1-on-primary);
+            font-size: 0.75rem;
+            font-weight: 600;
+            padding: 0.25rem 0.75rem;
+            border-radius: var(--ca1-radius-pill);
+        }
+
+        .pricing-plan-name {
+            font-size: 1.25rem;
+            font-weight: 600;
+            color: var(--ca1-ink);
+            margin-bottom: 0.25rem;
+        }
+
+        .pricing-plan-price {
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: var(--ca1-ink);
+            margin-bottom: 1.5rem;
+            letter-spacing: -0.02em;
+        }
+
+        .pricing-plan-price span {
+            font-size: 1rem;
+            font-weight: 400;
+            color: var(--ca1-muted);
+        }
+
+        .pricing-features {
+            list-style: none;
+            padding: 0;
+            margin: 0 0 2rem;
+            flex: 1;
+        }
+
+        .pricing-features li {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            padding: 0.5rem 0;
+            font-size: 0.9375rem;
+            color: var(--ca1-body);
+        }
+
+        .pricing-features li .check {
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: var(--ca1-surface-card-honeydew);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.75rem;
+            flex-shrink: 0;
+        }
+
+        .pricing-card.pro .pricing-features li .check {
+            background: var(--ca1-primary);
+        }
+
+        .pricing-cta {
+            width: 100%;
+            padding: 0.875rem;
+            border: none;
+            border-radius: var(--ca1-radius-md);
+            font-size: 0.9375rem;
+            font-weight: 600;
+            cursor: pointer;
+            text-align: center;
+            text-decoration: none;
+            font-family: inherit;
+            transition: transform 0.15s ease, box-shadow 0.15s ease;
+        }
+
+        .pricing-cta:hover {
+            transform: translateY(-1px);
+        }
+
+        .pricing-cta.primary {
+            background: var(--ca1-primary);
+            color: var(--ca1-on-primary);
+        }
+
+        .pricing-cta.primary:hover {
+            background: var(--ca1-primary-active);
+        }
+
+        .pricing-cta.secondary {
+            background: transparent;
+            color: var(--ca1-ink);
+            border: 1px solid var(--ca1-hairline);
+        }
+
+        .pricing-cta.secondary:hover {
+            background: var(--ca1-surface-soft);
+        }
+
+        .pricing-cta:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .pricing-error {
+            color: var(--ca1-error);
+            font-size: 0.875rem;
+            text-align: center;
+            margin-top: 0.75rem;
+        }
+
+        .pricing-current {
+            display: inline-flex;
+            align-items: center;
+            padding: 0.25rem 0.75rem;
+            border-radius: var(--ca1-radius-pill);
+            font-size: 0.75rem;
+            font-weight: 600;
+            background: var(--ca1-surface-card-honeydew);
+            color: var(--ca1-ink);
+            margin-bottom: 1rem;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="pricing-page">
+        <nav class="pricing-nav">
+            <a href="/" class="logo">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"
+                    stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M14 2v6a2 2 0 0 0 .245.96l5.51 10.08A2 2 0 0 1 18 22H6a2 2 0 0 1-1.755-2.96l5.51-10.08A2 2 0 0 0 10 8V2" />
+                    <path d="M6.453 15h11.094" />
+                    <path d="M8.5 2h7" />
+                </svg>
+                Corpus Analytica
+            </a>
+            <div class="pricing-nav-links">
+                <a href="/chat">Chat</a>
+                <a href="/profile">Account</a>
+            </div>
+        </nav>
+
+        <div class="pricing-header">
+            <h1>Choose your plan</h1>
+            <p>Start free and upgrade when you need more power.</p>
+        </div>
+
+        <div class="pricing-grid">
+            <div class="pricing-card" id="free-card">
+                <div class="pricing-plan-name">Free</div>
+                <div class="pricing-plan-price">$0<span>/mo</span></div>
+                <ul class="pricing-features">
+                    <li><span class="check">&#10003;</span> Up to 2 agents</li>
+                    <li><span class="check">&#10003;</span> Standard tools</li>
+                    <li><span class="check">&#10003;</span> Basic support</li>
+                </ul>
+                <button class="pricing-cta secondary" id="free-cta" onclick="handleFree()">Get Started</button>
+                <div class="pricing-error" id="free-error"></div>
+            </div>
+
+            <div class="pricing-card pro" id="pro-card">
+                <div class="pricing-badge">Best value</div>
+                <div class="pricing-plan-name">Pro</div>
+                <div class="pricing-plan-price">$9<span>/mo</span></div>
+                <ul class="pricing-features">
+                    <li><span class="check">&#10003;</span> Unlimited agents</li>
+                    <li><span class="check">&#10003;</span> Special agents</li>
+                    <li><span class="check">&#10003;</span> Advanced tools</li>
+                    <li><span class="check">&#10003;</span> Premium functions</li>
+                    <li><span class="check">&#10003;</span> Priority support</li>
+                </ul>
+                <button class="pricing-cta primary" id="pro-cta" onclick="handleUpgrade()">Upgrade</button>
+                <div class="pricing-error" id="pro-error"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let currentPlan = 'Free';
+        let isAuthenticated = false;
+        let authLoaded = false;
+
+        async function loadPlan() {
+            try {
+                const res = await fetch('/api/me');
+                if (res.ok) {
+                    const data = await res.json();
+                    isAuthenticated = true;
+                    currentPlan = data.plan || 'Free';
+                }
+            } catch (err) {
+                // not authenticated — keep default CTA state
+            }
+            authLoaded = true;
+            updateCTAs();
+        }
+
+        function updateCTAs() {
+            const freeCta = document.getElementById('free-cta');
+            const proCta = document.getElementById('pro-cta');
+
+            if (currentPlan === 'Free') {
+                freeCta.textContent = 'Current Plan';
+                freeCta.disabled = true;
+                proCta.textContent = 'Upgrade';
+                proCta.disabled = false;
+            } else {
+                freeCta.textContent = 'Downgrade';
+                freeCta.disabled = false;
+                proCta.textContent = 'Current Plan';
+                proCta.disabled = true;
+            }
+        }
+
+        function handleFree() {
+            if (!isAuthenticated) {
+                window.location.href = '/';
+                return;
+            }
+            if (currentPlan === 'Free') {
+                return;
+            }
+            // Downgrade flow — redirect to profile to manage subscription
+            window.location.href = '/profile';
+        }
+
+        async function handleUpgrade() {
+            const proCta = document.getElementById('pro-cta');
+            // If auth hasn't loaded yet, try loading it first
+            if (!authLoaded) {
+                proCta.textContent = 'Loading...';
+                proCta.disabled = true;
+                await loadPlan();
+            }
+            if (!isAuthenticated) {
+                window.location.href = '/';
+                return;
+            }
+            if (currentPlan === 'Pro') {
+                return;
+            }
+            // Stripe Checkout: create session and redirect
+            try {
+                proCta.textContent = 'Redirecting...';
+                proCta.disabled = true;
+                const res = await fetch('/api/checkout', {method: 'POST'});
+                const data = await res.json();
+                if (data.checkout_url) {
+                    window.location.href = data.checkout_url;
+                } else {
+                    throw new Error(data.error || 'Checkout failed');
+                }
+            } catch (err) {
+                console.error('Checkout error:', err);
+                document.getElementById('pro-error').textContent = 'Unable to start checkout. Please try again.';
+                proCta.textContent = 'Upgrade';
+                proCta.disabled = false;
+            }
+        }
+
+        loadPlan();
+    </script>
+</body>
+
+</html>
