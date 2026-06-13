@@ -1,0 +1,35 @@
+# Environment variables
+.env
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+*.egg-info/
+dist/
+build/
+
+# Virtual environments
+.venv/
+venv/
+env/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Chainlit
+.chainlit/files/
+.files/
+
+# Test artifacts
+pytest_output.txt
+pytest_single.txt
+
+# OS
+.DS_Store
+Thumbs.db

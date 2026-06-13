@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Corpus Analytica - Login</title>
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+    <script async crossorigin="anonymous" data-clerk-publishable-key="{{PUBLISHABLE_KEY}}"
+        src="https://{{CLERK_DOMAIN}}/npm/@clerk/clerk-js@latest/dist/clerk.browser.js" type="text/javascript"></script>
+    <!--link rel="stylesheet" href="/public/ca-theme.css"-->
+    <link rel="stylesheet" href="/public/ca1-theme.css">
+</head>
+
+<body>
+    <div class="left-panel">
+        <!--
+        <div class="logo">
+            <div class="logo-icon"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24"
+                    fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"
+                    class="lucide lucide-flask-conical-icon lucide-flask-conical">
+                    <path
+                        d="M14 2v6a2 2 0 0 0 .245.96l5.51 10.08A2 2 0 0 1 18 22H6a2 2 0 0 1-1.755-2.96l5.51-10.08A2 2 0 0 0 10 8V2" />
+                    <path d="M6.453 15h11.094" />
+                    <path d="M8.5 2h7" />
+                </svg></div>
+            Corpus Analytica Lab
+        </div>
+    -->
+        <div class="login-box">
+            <div id="auth-container">
+                <div class="loading">Loading authentication...</div>
+            </div>
+            <div id="error-container"></div>
+        </div>
+    </div>
+    <div class="right-panel">
+        <canvas id="canvas"></canvas>
+    </div>
+
+    <script>
+        // Particle network effect
+        const canvas = document.getElementById('canvas');
+        const ctx = canvas.getContext('2d');
+        let particles = [];
+        let animationId;
+
+        function resize() {
+            canvas.width = canvas.offsetWidth;
+            canvas.height = canvas.offsetHeight;
+        }
+        window.addEventListener('resize', resize);
+        resize();
+
+        class Particle {
+            constructor() {
+                this.x = Math.random() * canvas.width;
+                this.y = Math.random() * canvas.height;
+                this.vx = (Math.random() - 0.5) * 0.3;
+                this.vy = (Math.random() - 0.5) * 0.3;
+                this.radius = Math.random() * 2 + 1;
+            }
+            update() {
+                this.x += this.vx;
+                this.y += this.vy;
+                if (this.x < 0 || this.x > canvas.width) this.vx *= -1;
+                if (this.y < 0 || this.y > canvas.height) this.vy *= -1;
+            }
+            draw() {
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, this.radius, 0, Math.PI * 2);
+                ctx.fillStyle = 'rgba(255, 255, 255, 0.5)';
+                ctx.fill();
+            }
+        }
+
+        for (let i = 0; i < 80; i++) particles.push(new Particle());
+
+        function animate() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            for (let i = 0; i < particles.length; i++) {
+                particles[i].update();
+                particles[i].draw();
+                for (let j = i + 1; j < particles.length; j++) {
+                    const dx = particles[i].x - particles[j].x;
+                    const dy = particles[i].y - particles[j].y;
+                    const dist = Math.sqrt(dx * dx + dy * dy);
+                    if (dist < 120) {
+                        ctx.beginPath();
+                        ctx.moveTo(particles[i].x, particles[i].y);
+                        ctx.lineTo(particles[j].x, particles[j].y);
+                        ctx.strokeStyle = `rgba(201, 223, 233, ${1 - dist / 120})`;
+                        ctx.lineWidth = 0.5;
+                        ctx.stroke();
+                    }
+                }
+            }
+            animationId = requestAnimationFrame(animate);
+        }
+        animate();
+
+        function getCookie(name) {
+            const value = `; ${document.cookie}`;
+            const parts = value.split(`; ${name}=`);
+            if (parts.length === 2) return parts.pop().split(';').shift();
+            return null;
+        }
+
+        function clearClerkCookie() {
+            document.cookie = 'clerk_token=; path=/; SameSite=Lax; expires=Thu, 01 Jan 1970 00:00:00 GMT';
+        }
+
+        async function continueToApp() {
+            try {
+                const token = await window.Clerk.session.getToken();
+                if (token) {
+                    document.cookie = `clerk_token=${token}; path=/; SameSite=Lax`;
+                    window.location.href = '/chat';
+                } else {
+                    throw new Error('Unable to get session token');
+                }
+            } catch (err) {
+                document.getElementById('error-container').innerHTML =
+                    `<div class="error">${err.message}</div>`;
+            }
+        }
+
+        async function signOut() {
+            clearClerkCookie();
+            try {
+                if (window.Clerk && window.Clerk.user) {
+                    await window.Clerk.signOut();
+                }
+            } catch (e) {
+                console.error('Clerk signOut error:', e);
+            }
+            window.location.replace('/');
+        }
+
+        // Clerk authentication - use window.Clerk after script loads
+        async function initClerk() {
+            try {
+                if (!window.Clerk) {
+                    throw new Error('Clerk library not loaded. Please check your publishable key.');
+                }
+
+                await window.Clerk.load();
+
+                const container = document.getElementById('auth-container');
+
+                const isLogout = new URLSearchParams(window.location.search).has('logout');
+
+                // Logout requested — sign out from Clerk and return to clean login page.
+                if (isLogout) {
+                    clearClerkCookie();
+                    try {
+                        if (window.Clerk.user) {
+                            await window.Clerk.signOut();
+                        }
+                    } catch (e) {
+                        console.error('Clerk signOut error:', e);
+                    }
+                    window.location.replace('/');
+                    return;
+                }
+
+                if (window.Clerk.user) {
+                    const clerkToken = getCookie('clerk_token');
+                    if (!clerkToken) {
+                        // Signed in but no cookie yet — fresh login (email/password or social OAuth).
+                        // Get token, set cookie, and proceed to the app.
+                        try {
+                            const token = await window.Clerk.session.getToken();
+                            if (token) {
+                                document.cookie = `clerk_token=${token}; path=/; SameSite=Lax`;
+                                window.location.href = '/chat';
+                                return;
+                            }
+                        } catch (e) {
+                            console.error('Failed to get token:', e);
+                        }
+                    }
+
+                    const user = window.Clerk.user;
+                    const name = user.fullName || user.firstName || user.username || 'User';
+                    const email = user.primaryEmailAddress?.emailAddress || '';
+                    container.innerHTML = `
+                        <div class="welcome">
+                            <div class="welcome-name">Welcome back, ${name}</div>
+                            ${email ? `<div class="welcome-email">${email}</div>` : ''}
+                            <button class="btn btn-primary" onclick="continueToApp()">Continue to App</button>
+                            <button class="btn btn-secondary" onclick="signOut()">Sign Out</button>
+                        </div>
+                    `;
+                } else {
+                    container.innerHTML = '';
+                    const style = getComputedStyle(document.documentElement);
+                    const get = (name) => style.getPropertyValue(name).trim() || '';
+                    const primary = get('--clerk-color-primary') || get('--ca1-primary-active') || '#a8c8d8';
+                    const bg = get('--clerk-color-background') || get('--ca1-canvas') || '#f8f8fa';
+                    const text = get('--clerk-color-text') || get('--ca1-ink') || '#212121';
+                    const textSecondary = get('--clerk-color-text-secondary') || get('--ca1-muted') || '#7a7a85';
+                    const inputBg = get('--clerk-color-input-background') || '#ffffff';
+                    const inputBorder = get('--clerk-color-input-border') || get('--ca1-hairline') || '#e3ecf2';
+                    const radius = get('--clerk-border-radius') || '12px';
+                    window.Clerk.mountSignIn(container, {
+                        fallbackRedirectUrl: '/',
+                        forceRedirectUrl: '/',
+                        appearance: {
+                            variables: {
+                                colorPrimary: primary,
+                                colorBackground: bg,
+                                colorText: text,
+                                colorTextSecondary: textSecondary,
+                                colorInputBackground: inputBg,
+                                colorInputBorder: inputBorder,
+                                borderRadius: radius,
+                                fontFamily: 'inherit',
+                            },
+                            elements: {
+                                formButtonPrimary: {
+                                    color: text,
+                                    fontWeight: '500',
+                                },
+                                socialButtonsBlockButton: {
+                                    border: '1px solid ' + inputBorder,
+                                },
+                            }
+                        }
+                    });
+                }
+            } catch (err) {
+                document.getElementById('error-container').innerHTML =
+                    `<div class="error">Authentication error: ${err.message}</div>`;
+                console.error('Clerk init error:', err);
+            }
+        }
+
+        // Poll for Clerk to be available (async script loading)
+        function waitForClerk(retries = 50) {
+            if (window.Clerk) {
+                initClerk();
+            } else if (retries > 0) {
+                setTimeout(() => waitForClerk(retries - 1), 100);
+            } else {
+                document.getElementById('error-container').innerHTML =
+                    '<div class="error">Clerk failed to load. Please refresh the page.</div>';
+            }
+        }
+        waitForClerk();
+    </script>
+</body>
+
+</html>

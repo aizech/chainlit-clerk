@@ -1,0 +1,117 @@
+import os
+from pathlib import Path
+
+from dotenv import load_dotenv
+from fastapi import FastAPI, Request
+from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, RedirectResponse
+from fastapi.staticfiles import StaticFiles
+
+# Load environment variables from .env file
+load_dotenv()
+
+# Configuration
+CLERK_PUBLISHABLE_KEY = os.environ.get("CLERK_PUBLISHABLE_KEY") or os.environ.get("NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY")
+CLERK_DOMAIN = os.environ.get("OAUTH_CLERK_DOMAIN", "https://neutral-flounder-99.clerk.accounts.dev")
+
+from auth import fetch_clerk_user, verify_clerk_token
+
+# Create FastAPI app
+app = FastAPI()
+
+# Serve static files
+app.mount("/public", StaticFiles(directory="public"), name="public")
+
+
+@app.middleware("http")
+async def redirect_unauthenticated_chat(request: Request, call_next):
+    """Redirect cookieless /chat page loads to the custom login page.
+
+    After Chainlit's client-side logout, the frontend reloads /chat/. Without a
+    valid clerk_token cookie the user is logged out, so we send them to
+    /?logout=1 where login.html performs the Clerk sign-out and shows the form.
+    """
+    path = request.url.path
+    if path in ("/chat", "/chat/") and request.method == "GET":
+        if not request.cookies.get("clerk_token"):
+            return RedirectResponse(url="/?logout=1", status_code=302)
+    return await call_next(request)
+
+
+@app.get("/", response_class=HTMLResponse)
+async def login_page(request: Request):
+    """Serve custom Clerk login page."""
+    template_path = Path(__file__).parent / "public" / "login.html"
+    html = template_path.read_text(encoding="utf-8")
+    # Inject publishable key and domain (strip https:// for script src)
+    html = html.replace("{{PUBLISHABLE_KEY}}", CLERK_PUBLISHABLE_KEY or "")
+    domain = CLERK_DOMAIN.replace("https://", "") if CLERK_DOMAIN else ""
+    html = html.replace("{{CLERK_DOMAIN}}", domain)
+    return HTMLResponse(content=html)
+
+
+@app.get("/api/me")
+async def api_me(request: Request):
+    """Return authenticated user info from Clerk JWT + Backend API fallback."""
+    token = request.cookies.get("clerk_token")
+    if not token:
+        return JSONResponse({"error": "Not authenticated"}, status_code=401)
+    claims = verify_clerk_token(token)
+    if not claims:
+        return JSONResponse({"error": "Invalid token"}, status_code=401)
+
+    user_id = claims.get("sub")
+    email = claims.get("email", "")
+    name = claims.get("name", "")
+    username = claims.get("username", "")
+    picture = claims.get("picture", "")
+
+    # JWT may not include name/email/picture — fall back to Clerk Backend API
+    if not name or not email or not picture:
+        profile = fetch_clerk_user(user_id)
+        if profile:
+            email = email or profile.get("email", "")
+            name = name or profile.get("name", "")
+            picture = picture or profile.get("picture", "")
+
+    return {
+        "id": user_id,
+        "email": email,
+        "name": name,
+        "username": username or name,
+        "picture": picture,
+        "org_id": claims.get("org_id"),
+        "org_role": claims.get("org_role"),
+        "status": "Active",
+    }
+
+
+@app.get("/profile", response_class=HTMLResponse)
+async def profile_page():
+    """Serve user account page."""
+    template_path = Path(__file__).parent / "public" / "profile.html"
+    return HTMLResponse(content=template_path.read_text(encoding="utf-8"))
+
+
+@app.get("/favicon.svg")
+async def favicon():
+    """Serve logo as favicon."""
+    logo_path = Path(__file__).parent / "public" / "logo.svg"
+    return FileResponse(logo_path, media_type="image/svg+xml")
+
+
+@app.get("/logout")
+async def logout():
+    """Clear Clerk token cookie and redirect to login page."""
+    response = RedirectResponse(url="/?logout=1")
+    response.delete_cookie("clerk_token")
+    return response
+
+
+# Mount Chainlit at /chat
+from chainlit.utils import mount_chainlit
+mount_chainlit(app=app, target="home.py", path="/chat")
+
+
+if __name__ == "__main__":
+    import uvicorn
+    uvicorn.run(app, host="0.0.0.0", port=8000)

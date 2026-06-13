@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Account — Corpus Analytica</title>
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+    <link rel="stylesheet" href="/public/ca1-theme.css">
+    <style>
+        .profile-page {
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 2rem;
+            background: var(--ca1-canvas);
+        }
+
+        .profile-card {
+            background: var(--ca1-surface-card-ghost);
+            border: 1px solid var(--ca1-hairline);
+            border-radius: var(--ca1-radius-xl);
+            padding: var(--ca1-space-xxl);
+            width: 100%;
+            max-width: 480px;
+            box-shadow: var(--ca1-shadow-md);
+        }
+
+        .profile-header {
+            display: flex;
+            align-items: center;
+            gap: var(--ca1-space-lg);
+            margin-bottom: var(--ca1-space-xl);
+            padding-bottom: var(--ca1-space-lg);
+            border-bottom: 1px solid var(--ca1-hairline);
+        }
+
+        .profile-avatar {
+            width: 80px;
+            height: 80px;
+            border-radius: var(--ca1-radius-pill);
+            background: var(--ca1-primary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.75rem;
+            font-weight: 700;
+            color: var(--ca1-on-primary);
+            flex-shrink: 0;
+            overflow: hidden;
+            border: 3px solid var(--ca1-hairline);
+            box-shadow: var(--ca1-shadow-sm);
+        }
+
+        .profile-avatar img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            border-radius: var(--ca1-radius-pill);
+        }
+
+        .profile-avatar.has-image {
+            background: transparent;
+            border: none;
+            box-shadow: none;
+        }
+
+        .profile-info {
+            flex: 1;
+        }
+
+        .profile-name {
+            font-size: 1.25rem;
+            font-weight: 600;
+            color: var(--ca1-ink);
+            margin-bottom: 0.25rem;
+        }
+
+        .profile-email {
+            font-size: 0.875rem;
+            color: var(--ca1-muted);
+        }
+
+        .profile-section {
+            margin-bottom: var(--ca1-space-xl);
+        }
+
+        .profile-section-title {
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            color: var(--ca1-muted-soft);
+            margin-bottom: var(--ca1-space-sm);
+        }
+
+        .profile-field {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: var(--ca1-space-sm) 0;
+            border-bottom: 1px solid var(--ca1-hairline-soft);
+        }
+
+        .profile-field:last-child {
+            border-bottom: none;
+        }
+
+        .profile-field-label {
+            font-size: 0.875rem;
+            color: var(--ca1-muted);
+        }
+
+        .profile-field-value {
+            font-size: 0.875rem;
+            font-weight: 500;
+            color: var(--ca1-ink);
+        }
+
+        .profile-badge {
+            display: inline-flex;
+            align-items: center;
+            padding: 0.25rem 0.75rem;
+            border-radius: var(--ca1-radius-pill);
+            font-size: 0.75rem;
+            font-weight: 600;
+            background: var(--ca1-surface-card-honeydew);
+            color: var(--ca1-ink);
+        }
+
+        .profile-actions {
+            display: flex;
+            gap: var(--ca1-space-md);
+            margin-top: var(--ca1-space-xl);
+            padding-top: var(--ca1-space-lg);
+            border-top: 1px solid var(--ca1-hairline);
+        }
+
+        .profile-actions .btn {
+            flex: 1;
+            margin-bottom: 0;
+            text-align: center;
+        }
+
+        .profile-error {
+            color: var(--ca1-error);
+            text-align: center;
+            padding: var(--ca1-space-xl);
+        }
+    </style>
+</head>
+
+<body>
+    <div class="profile-page">
+        <div class="profile-card" id="profile-card">
+            <div class="profile-header">
+                <div class="profile-avatar" id="avatar">?</div>
+                <div class="profile-info">
+                    <div class="profile-name" id="name">Loading...</div>
+                    <div class="profile-email" id="email">—</div>
+                </div>
+            </div>
+
+            <div class="profile-section">
+                <div class="profile-section-title">Account</div>
+                <div class="profile-field">
+                    <span class="profile-field-label">Username</span>
+                    <span class="profile-field-value" id="username">—</span>
+                </div>
+                <div class="profile-field">
+                    <span class="profile-field-label">Email Address</span>
+                    <span class="profile-field-value" id="email-field">—</span>
+                </div>
+                <div class="profile-field">
+                    <span class="profile-field-label">User ID</span>
+                    <span class="profile-field-value" id="user-id">—</span>
+                </div>
+                <div class="profile-field">
+                    <span class="profile-field-label">Status</span>
+                    <span class="profile-field-value"><span class="profile-badge" id="status">Active</span></span>
+                </div>
+                <div class="profile-field" id="org-field" style="display:none;">
+                    <span class="profile-field-label">Organization</span>
+                    <span class="profile-field-value" id="org">—</span>
+                </div>
+                <div class="profile-field" id="role-field" style="display:none;">
+                    <span class="profile-field-label">Role</span>
+                    <span class="profile-field-value" id="role">—</span>
+                </div>
+            </div>
+
+            <div class="profile-section">
+                <div class="profile-section-title">Configuration</div>
+                <div class="profile-field">
+                    <span class="profile-field-label">Theme</span>
+                    <span class="profile-field-value" id="theme">Light</span>
+                </div>
+                <div class="profile-field">
+                    <span class="profile-field-label">Language</span>
+                    <span class="profile-field-value" id="language">English</span>
+                </div>
+                <div class="profile-field">
+                    <span class="profile-field-label">Notifications</span>
+                    <span class="profile-field-value" id="notifications">Enabled</span>
+                </div>
+            </div>
+
+            <div class="profile-actions">
+                <a href="/chat" class="btn btn-secondary">Back to Chat</a>
+                <a href="/logout" class="btn btn-primary">Sign Out</a>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        async function loadProfile() {
+            try {
+                const res = await fetch('/api/me');
+                if (!res.ok) {
+                    throw new Error('Not authenticated');
+                }
+                const data = await res.json();
+
+                // Header info
+                const displayName = data.name || data.username || 'User';
+                document.getElementById('name').textContent = displayName;
+                document.getElementById('email').textContent = data.email || '—';
+
+                // Account fields
+                document.getElementById('username').textContent = data.username || data.name || '—';
+                document.getElementById('email-field').textContent = data.email || '—';
+                document.getElementById('user-id').textContent = data.id || '—';
+                document.getElementById('status').textContent = data.status || 'Active';
+
+                // Avatar with profile picture
+                const avatarEl = document.getElementById('avatar');
+                if (data.picture) {
+                    avatarEl.classList.add('has-image');
+                    avatarEl.innerHTML = `<img src="${data.picture}" alt="${displayName}" onerror="this.parentElement.classList.remove('has-image'); this.parentElement.textContent='${(displayName[0] || 'U').toUpperCase()}'">`;
+                } else {
+                    const initials = displayName.split(' ').map(n => n[0]).join('').slice(0, 2).toUpperCase();
+                    avatarEl.textContent = initials || 'U';
+                }
+
+                // Organization info (if present)
+                if (data.org_id) {
+                    document.getElementById('org-field').style.display = 'flex';
+                    document.getElementById('org').textContent = data.org_id;
+                }
+                if (data.org_role) {
+                    document.getElementById('role-field').style.display = 'flex';
+                    document.getElementById('role').textContent = data.org_role;
+                }
+            } catch (err) {
+                document.getElementById('profile-card').innerHTML = `
+                    <div class="profile-error">
+                        <div style="font-size:1.25rem;font-weight:600;margin-bottom:0.5rem;">Session Expired</div>
+                        <div style="color:var(--ca1-muted);margin-bottom:1.5rem;">Please sign in again to view your account.</div>
+                        <a href="/" class="btn btn-primary">Sign In</a>
+                    </div>
+                `;
+            }
+        }
+        loadProfile();
+    </script>
+</body>
+
+</html>

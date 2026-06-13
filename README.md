@@ -1,0 +1,120 @@
+# Clerk + Chainlit Auth
+
+Chainlit chat application with Clerk authentication, a custom [Watunga](https://www.watunga.com) / [Corpus Analytica](https://www.corpusanalytica.com) themed login page, user profile page, and cookie-based JWT verification.
+
+## How It Works
+
+A FastAPI app serves a custom `login.html` at `/` with an embedded ClerkJS sign-in widget. After authentication, Clerk's session token is stored in a `clerk_token` cookie and passed to Chainlit (mounted at `/chat`) via `header_auth_callback`. On logout, the cookie is cleared and the user is redirected back to the custom login page. A user profile page at `/profile` fetches full user details from the Clerk Backend API.
+
+## 1. Clerk Setup
+
+1. Create a free account at [clerk.com](https://clerk.com)
+2. Create a new **Application** in the Clerk dashboard
+3. Under **API Keys**, copy:
+   - **Publishable key** → `CLERK_PUBLISHABLE_KEY` (starts with `pk_`)
+   - **Secret key** → `CLERK_SECRET_KEY` (starts with `sk_`)
+4. Under **Domains**, note your **Frontend API** hostname (e.g. `your-app.clerk.accounts.dev`) → `OAUTH_CLERK_DOMAIN`
+5. Under **JWT Templates** (optional), you can add custom claims like `name` and `email` to the session token to avoid extra API calls
+6. Under **Social Connections**, enable any OAuth providers you want (Google, GitHub, etc.)
+
+## 2. App Setup
+
+```bash
+# Install dependencies
+pip install -r requirements.txt
+
+# Configure environment
+cp .env.example .env
+# Edit .env — required keys:
+# CLERK_SECRET_KEY=sk_...
+# CLERK_PUBLISHABLE_KEY=pk_...
+# CHAINLIT_AUTH_SECRET=any-random-secret-string
+# OAUTH_CLERK_DOMAIN=your-app.clerk.accounts.dev  (optional, has default)
+```
+
+## 3. Run
+
+```bash
+python main.py
+```
+
+App runs at `http://localhost:8000`
+
+## 4. Login
+
+1. Navigate to `http://localhost:8000`
+2. The custom login page shows the Clerk sign-in widget (email/password + social providers)
+3. After sign-in, the page retrieves the Clerk session token, sets a `clerk_token` cookie, and redirects to `/chat`
+
+## 5. Logout
+
+1. Click the logout button in the Chainlit UI
+2. Chainlit's frontend calls `POST /chat/logout`
+3. The `on_logout` callback clears the `clerk_token` cookie
+4. The frontend reloads `/chat/`, which the middleware redirects to `/?logout=1`
+5. `login.html` detects `?logout=1`, signs out from Clerk, and shows the login form
+
+## 6. User Profile
+
+- Click **My Account** in the Chainlit header to open `/profile`
+- Displays name, username, email, user ID, status, and avatar image
+- Fetches full profile from Clerk Backend API when JWT claims are incomplete
+
+## Roadmap
+
+| Priority | Feature | Description |
+|----------|---------|-------------|
+| P1 | **Organizations & Roles** | Use [Clerk Organizations](https://clerk.com/docs/organizations/overview) for multi-user teams. Gate `/chat` access by `org_membership` in `header_auth_callback`. Show `org_id`, `org_role`, and member count on the profile page. |
+| P1 | **Entitlements (Billing)** | Leverage Clerk's built-in billing/entitlements. Store plan tier (`free`, `pro`, `enterprise`) in Clerk `publicMetadata`. Gate AI model access and usage limits via `verify_clerk_token` + metadata checks in `home.py`. |
+| P2 | **Usage Tracking** | Track messages per user/org per day. Expose `/api/usage` for the frontend. Block requests once the plan limit (stored in Clerk metadata) is reached. |
+| P2 | **Invitations & Onboarding** | Add org invite flows via [Clerk Invitations](https://clerk.com/docs/organizations/invitations). Custom `/invite` page styled with CA1. |
+| P3 | **Admin Dashboard** | Build `/admin` page for org admins to manage members, view usage, and upgrade/downgrade plans via Clerk metadata updates. |
+
+## Architecture
+
+```
+User → / (custom login.html)
+         ↓
+   ClerkJS sign-in widget
+         ↓
+   clerk_token cookie set
+         ↓
+   /chat (Chainlit mounted in FastAPI)
+         ↓
+   header_auth_callback reads cookie
+         ↓
+   Verify JWT against Clerk JWKS
+   (fallback: Clerk Backend API for name/email/picture)
+         ↓
+   Authenticated Chainlit session
+
+User → /profile
+         ↓
+   GET /api/me (FastAPI)
+         ↓
+   Verify JWT + Clerk Backend API fallback
+         ↓
+   Profile page (name, email, avatar, status)
+```
+
+## Files
+
+```
+chainlit-clerk/
+├── main.py                    # FastAPI app: serves login, mounts Chainlit, /api/me, /profile
+├── home.py                    # Chainlit entry point: auth callbacks, session setup
+├── auth.py                    # Shared Clerk JWT verification + Backend API fetch
+├── requirements.txt           # Python dependencies
+├── .env.example               # Environment template
+├── .chainlit/
+│   └── config.toml            # Chainlit config: theme, logo, avatar, header links, custom JS
+└── public/
+    ├── login.html             # Custom Clerk login page (CA1 theme)
+    ├── profile.html           # User profile page (CA1 theme)
+    ├── ca1-theme.css          # CA1 design system CSS (shared by login + profile)
+    ├── theme.json             # Chainlit Shadcn theme (CA1 colors, light + dark mode)
+    ├── chainlit-custom.js     # Chainlit JS overrides: color patch, username → profile nav
+    ├── logo.svg               # App logo (used in Chainlit header + favicon)
+    ├── avatar.svg             # Default assistant avatar
+    └── icon-account.svg       # Thin-stroke account icon for header link
+```
