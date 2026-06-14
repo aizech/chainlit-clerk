@@ -2,6 +2,7 @@
 /* Ghost canvas, pastel data cards, ink surfaces */
 
 @import url('https://fonts.googleapis.com/css2?family=Urbanist:wght@400;500;600;700&display=swap');
+@import url('/public/custom.css?v=1');
 
 :root {
   /* Brand Palette */
@@ -430,7 +431,9 @@ body {
     box-sizing: border-box;
 }
 
-body {
+/* Login layout scoped to .login-page so these full-viewport flex rules do
+   NOT leak into the chat app or the profile page (which must scroll). */
+body.login-page {
     font-family: var(--ca1-font-family);
     height: 100vh;
     display: flex;
@@ -476,7 +479,7 @@ body {
     max-width: 360px;
 }
 
-h1 {
+.login-page h1 {
     font-size: 1.5rem;
     font-weight: 600;
     color: var(--ca1-ink);
@@ -615,4 +618,68 @@ h1 {
 
 ::-webkit-scrollbar-thumb:hover {
     background: var(--ca1-muted-soft);
+}
+
+/* ============================================
+   FULL-WIDTH CHAT LAYOUT
+   Expand message list & composer to use all
+   available horizontal space.
+   ============================================ */
+
+main,
+main > div,
+main > div > div,
+[data-testid="message-list"],
+[data-testid="chat-input"],
+.cl-message-list,
+.cl-message-composer {
+  max-width: 100% !important;
+  width: 100% !important;
+}
+
+[class*="MessageList"],
+[class*="message-list"],
+[class*="messageList"],
+[class*="MessageComposer"],
+[class*="message-composer"],
+[class*="Composer"],
+form[class*="composer"],
+div[class*="composer"] {
+  max-width: 100% !important;
+  width: 100% !important;
+}
+
+.max-w-3xl,
+.max-w-4xl,
+.max-w-5xl,
+.max-w-\[60rem\],
+.max-w-\[48rem\],
+.max-w-\[56rem\] {
+  max-width: 100% !important;
+}
+
+/* ROOT CAUSE FIX: <body> can be display:flex with #root at flex:0 1 auto,
+   so it shrinks to its content width instead of filling the viewport.
+   Force it to grow so the chat uses the full window width. */
+body {
+  width: 100% !important;
+}
+
+#root {
+  flex: 1 1 auto !important;
+  width: 100% !important;
+}
+
+/* Chat composer at 90% of the main panel, centered (desktop only).
+   Scoped to min-width so the mobile full-width override in custom.css is
+   not overridden by this later-declared rule. Handles both the default
+   (48rem) and wide (60rem) Chainlit layouts. */
+@media (min-width: 641px) {
+  [style*="max-width: min(60rem"],
+  [style*="max-width:min(60rem"],
+  [style*="max-width: min(48rem"],
+  [style*="max-width:min(48rem"] {
+    max-width: 90% !important;
+    width: 90% !important;
+  }
 }

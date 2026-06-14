@@ -3,7 +3,7 @@
 import pytest
 from playwright.sync_api import Page, expect
 
-BASE_URL = "http://localhost:8000"
+BASE_URL = "http://localhost:8001"
 
 
 def test_login_page_loads_clerk_signin(page: Page):

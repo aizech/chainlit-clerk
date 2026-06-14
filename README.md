@@ -1,6 +1,6 @@
 # Clerk + Chainlit Auth
 
-Chainlit chat application with Clerk authentication, Stripe billing, a custom [Watunga](https://www.watunga.com) / [Corpus Analytica](https://www.corpusanalytica.com) themed login page, user profile page, and cookie-based JWT verification.
+Chainlit chat application with Clerk authentication, Stripe billing, a custom themed login page, user profile page, and cookie-based JWT verification.
 
 ## How It Works
 
@@ -32,6 +32,7 @@ cp .env.example .env
 # OAUTH_CLERK_DOMAIN=your-app.clerk.accounts.dev  (optional, has default)
 # STRIPE_SECRET_KEY=sk_test_...
 # CLERK_PRO_PRICE_ID=price_...
+# APP_DOMAIN=http://localhost:8001  (optional, defaults to localhost:8001)
 ```
 
 ## 3. Run
@@ -40,11 +41,11 @@ cp .env.example .env
 python main.py
 ```
 
-App runs at `http://localhost:8000`
+App runs at `http://localhost:8001`
 
 ## 4. Login
 
-1. Navigate to `http://localhost:8000`
+1. Navigate to `http://localhost:8001`
 2. The custom login page shows the Clerk sign-in widget (email/password + social providers)
 3. After sign-in, the page retrieves the Clerk session token, sets a `clerk_token` cookie, and redirects to `/chat`
 
@@ -73,11 +74,28 @@ App runs at `http://localhost:8000`
 
 ### Billing Setup
 
-1. In the Clerk Dashboard, go to **Billing** and connect your Stripe account
-2. Create a **Pro** plan with a $9/mo price and note the Stripe Price ID
-3. Set `CLERK_PRO_PRICE_ID` in your `.env` to the Stripe Price ID (e.g. `price_...`)
-4. Set `STRIPE_SECRET_KEY` in your `.env` to your Stripe secret key
-5. Clerk handles subscription sync via its own Stripe webhooks — plan info is stored in user `public_metadata` and read by the backend
+1. Create a **Pro** plan in your Stripe Dashboard with a $9/mo price and note the Stripe Price ID
+2. Set `CLERK_PRO_PRICE_ID` in your `.env` to the Stripe Price ID (e.g. `price_...`)
+3. Set `STRIPE_SECRET_KEY` in your `.env` to your Stripe secret key
+4. After checkout, subscription info is read from Clerk's Backend API (`/users/{id}/subscriptions`) with a fallback to user `public_metadata`
+
+## Testing
+
+Playwright end-to-end tests cover the login, logout, and redirect flows.
+
+```bash
+# Install Playwright browsers (one-time)
+playwright install chromium
+
+# Run tests (app must be running on localhost:8001)
+pytest tests/test_logout_flow.py -v
+```
+
+Tests verify:
+- Clerk sign-in widget loads on `/`
+- Unauthenticated `/chat` requests redirect to login
+- `/logout` clears the `clerk_token` cookie
+- Server-side logout forces Clerk sign-out
 
 ## Roadmap
 
@@ -125,7 +143,7 @@ User → /pricing
          ↓
    Redirect to Stripe hosted checkout
          ↓
-   Payment complete → Clerk webhooks update metadata
+   Payment complete → Subscription stored in Clerk Backend API / public_metadata
 ```
 
 ## Files
@@ -137,16 +155,22 @@ chainlit-clerk/
 ├── auth.py                    # Shared Clerk JWT verification + Backend API fetch + billing helpers
 ├── requirements.txt           # Python dependencies
 ├── .env.example               # Environment template
+├── chainlit.md                # Chainlit welcome message (empty)
 ├── .chainlit/
 │   └── config.toml            # Chainlit config: theme, logo, avatar, header links, custom JS
+├── tests/
+│   └── test_logout_flow.py    # Playwright e2e tests for login/logout/redirect flows
 └── public/
     ├── login.html             # Custom Clerk login page (CA1 theme)
     ├── profile.html           # User profile page with plan + payment (CA1 theme)
     ├── pricing.html           # Pricing table: Free vs Pro plans (CA1 theme)
     ├── ca1-theme.css          # CA1 design system CSS (shared by all pages)
+    ├── ca-theme.css           # Alternate CA theme stylesheet
+    ├── custom.css             # Additional custom overrides
     ├── theme.json             # Chainlit Shadcn theme (CA1 colors, light + dark mode)
     ├── chainlit-custom.js     # Chainlit JS overrides: color patch, username → profile nav
     ├── logo.svg               # App logo (used in Chainlit header + favicon)
     ├── avatar.svg             # Default assistant avatar
-    └── icon-account.svg       # Thin-stroke account icon for header link
+    ├── user-round.svg         # Header link icon for "My Account"
+    └── icon-account.svg       # Thin-stroke account icon
 ```

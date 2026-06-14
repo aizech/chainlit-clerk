@@ -49,27 +49,60 @@
 
     // Profile menu patch — make username in user dropdown clickable
     const PROFILE_URL = '/profile';
-    // Texts that belong to other menus (theme toggle, etc.) — skip these
-    const SKIP_TEXTS = new Set(['light', 'dark', 'system', 'auto', 'theme', 'logout', 'sign out', 'settings']);
+    // Keywords for items that belong to other menus (theme toggle, settings,
+    // logout, etc.). Matched as substrings so multi-word labels like
+    // "Dark theme" or "Helles Design" are skipped, not mistaken for a username.
+    const SKIP_KEYWORDS = [
+        // English
+        'light', 'dark', 'system', 'auto', 'theme', 'mode',
+        'appearance', 'logout', 'log out', 'sign out', 'settings',
+        // German (Chainlit theme menu: "Helles/Dunkles/System Design")
+        'design', 'helles', 'dunkles', 'abmelden', 'einstellungen',
+    ];
+
+    // Interactive controls that must never be treated as a clickable username.
+    const CONTROL_SELECTOR =
+        'a, button, input, svg, [role="switch"], [role="menuitemradio"], ' +
+        '[role="menuitemcheckbox"], [role="button"]';
+
+    function isControlItem(item) {
+        // Any item that contains an interactive control (theme toggle, settings,
+        // logout button, etc.) is NOT a username row.
+        if (item.querySelector(CONTROL_SELECTOR)) return true;
+        const meta = (
+            (item.getAttribute('aria-label') || '') + ' ' +
+            (item.getAttribute('title') || '')
+        ).toLowerCase();
+        return SKIP_KEYWORDS.some((kw) => meta.includes(kw));
+    }
 
     function patchUserMenu() {
         // Only target items inside [role="menu"] — NOT [role="presentation"] which is too broad
-        // and catches the theme toggle dropdown
+        // and catches the theme toggle dropdown.
         const menuItems = document.querySelectorAll('[role="menu"] li, [role="menu"] [role="menuitem"]');
         menuItems.forEach((item) => {
-            if (item.querySelector('a, button')) return;
             if (item.dataset.profilePatched) return;
+            // Skip anything that holds a control (theme toggle/settings/logout).
+            if (isControlItem(item)) return;
             const text = item.textContent.trim();
             if (!text) return;
-            // Skip theme toggle options and other non-user items
-            if (SKIP_TEXTS.has(text.toLowerCase())) return;
-            // Must look like a name or email (contains letter + space or @)
-            if (!text.includes(' ') && !text.includes('@')) return;
+            // Skip theme toggle options and other non-user items by label text.
+            const lower = text.toLowerCase();
+            if (SKIP_KEYWORDS.some((kw) => lower.includes(kw))) return;
+            // Strict: only an email row is treated as the account link. The theme
+            // toggle ("Toggle theme" / "Helles Design") never contains '@', so it
+            // can never be hijacked. The header already has a dedicated profile
+            // icon as a fallback for accounts without an email label.
+            if (!text.includes('@')) return;
             item.dataset.profilePatched = 'true';
             item.style.cursor = 'pointer';
             item.style.textDecoration = 'underline';
             item.title = 'View account';
-            item.addEventListener('click', () => { window.location.href = PROFILE_URL; });
+            item.addEventListener('click', (e) => {
+                // Defensive: ignore clicks that land on a nested control.
+                if (e.target.closest(CONTROL_SELECTOR)) return;
+                window.location.href = PROFILE_URL;
+            });
         });
     }
 
@@ -87,4 +120,62 @@
     setTimeout(patchColors, 500);
     setTimeout(patchColors, 1500);
     setTimeout(patchColors, 3000);
+
+    // ── Full-width chat layout ──────────────────────────────────────────────
+    // Chainlit injects style="max-width: min(48rem, 100vw)" (or 60rem in wide
+    // layout) via React. We override it by injecting a <style> tag (beats CSS
+    // file cache) AND by directly setting the property on each matching element.
+    (function injectFullWidthStyle() {
+        const style = document.createElement('style');
+        style.id = 'ca1-full-width';
+        style.textContent = [
+            'body{width:100%!important;}',
+            '#root{flex:1 1 auto!important;width:100%!important;}',
+            // Composer/message container: 90% only on desktop, full width on mobile.
+            '@media(min-width:641px){',
+            '[style*="max-width: min(60rem"],[style*="max-width:min(60rem"],',
+            '[style*="max-width: min(48rem"],[style*="max-width:min(48rem"]',
+            '{max-width:90%!important;width:90%!important;}',
+            '}',
+            '@media(max-width:640px){',
+            '[style*="max-width: min(60rem"],[style*="max-width:min(60rem"],',
+            '[style*="max-width: min(48rem"],[style*="max-width:min(48rem"]',
+            '{max-width:100%!important;width:100%!important;}',
+            '}',
+            'main>div,main>div>div{max-width:100%!important;}',
+        ].join('\n');
+        document.head.appendChild(style);
+    })();
+
+    function fixChatWidth() {
+        const root = document.getElementById('root');
+        if (root) {
+            root.style.setProperty('flex', '1 1 auto', 'important');
+            root.style.setProperty('width', '100%', 'important');
+        }
+        // 90% on desktop for readability; full width on mobile (<=640px).
+        const targetWidth = window.innerWidth <= 640 ? '100%' : '90%';
+        document.querySelectorAll('[style*="max-width"]').forEach(el => {
+            const s = el.getAttribute('style') || '';
+            if (s.includes('min(60rem') || s.includes('min(48rem') ||
+                el.dataset.ca1WidthFixed) {
+                el.style.setProperty('max-width', targetWidth, 'important');
+                el.style.setProperty('width', targetWidth, 'important');
+                el.dataset.ca1WidthFixed = '1';
+            }
+        });
+    }
+
+    // Re-apply on viewport resize so rotating/resizing toggles the width.
+    window.addEventListener('resize', fixChatWidth);
+
+    document.addEventListener('DOMContentLoaded', fixChatWidth);
+    setTimeout(fixChatWidth, 200);
+    setTimeout(fixChatWidth, 600);
+    setTimeout(fixChatWidth, 1500);
+
+    const widthObserver = new MutationObserver(fixChatWidth);
+    document.addEventListener('DOMContentLoaded', () => {
+        widthObserver.observe(document.body, { childList: true, subtree: true, attributeFilter: ['style'] });
+    });
 })();

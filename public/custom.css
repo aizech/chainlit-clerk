@@ -1,0 +1,552 @@
+:root {
+  --playground-accent: #D97706;
+}
+
+body {
+  font-feature-settings: "ss01" 1;
+}
+
+.cl-message-content code {
+  border-radius: 0.675rem;
+}
+
+#chat-settings-open-modal {
+  border-radius: 0.675rem;
+}
+
+/* Scale down the chat profile picker in the header */
+header button[aria-haspopup="menu"],
+div[data-panel="header"] button[aria-haspopup="menu"],
+div.h-\[60px\] button[aria-haspopup="menu"] {
+  font-size: 0.8rem !important;
+  padding: 0.2rem 0.4rem !important;
+  gap: 0.25rem !important;
+}
+
+header button[aria-haspopup="menu"] svg,
+div[data-panel="header"] button[aria-haspopup="menu"] svg,
+div.h-\[60px\] button[aria-haspopup="menu"] svg {
+  width: 0.85rem !important;
+  height: 0.85rem !important;
+}
+
+svg,
+svg * {
+  stroke-width: 1.25px;
+}
+
+svg:not(.lucide),
+svg:not(.lucide) * {
+  stroke-width: 0.633px !important;
+}
+
+svg:not(.lucide) {
+  width: 1.25rem !important;
+  height: 1.25rem !important;
+}
+
+/* ============================================
+   THEME-AWARE ICON COLORS
+   Ensure icons are white in dark mode
+   ============================================ */
+
+/* Dark mode: icons and SVGs should be white */
+.dark svg:not(.lucide),
+[data-theme="dark"] svg:not(.lucide),
+html.dark svg:not(.lucide) {
+  color: hsl(40, 20%, 96%) !important;
+  stroke: hsl(40, 20%, 96%) !important;
+}
+
+/* For inline SVGs with fill attributes, use filter to invert */
+.dark img[src*=".svg"],
+[data-theme="dark"] img[src*=".svg"],
+html.dark img[src*=".svg"] {
+  filter: brightness(0) invert(1);
+}
+
+/* Logo signet - always invert in dark mode since it has dark fills */
+.dark img[src*="logo_signet.svg"],
+[data-theme="dark"] img[src*="logo_signet.svg"],
+html.dark img[src*="logo_signet.svg"] {
+  filter: brightness(0) invert(1) !important;
+}
+
+/* Light mode logo - normal display */
+[data-theme="light"] img[src*="logo_signet.svg"] {
+  filter: none !important;
+}
+
+/* Ensure icons in buttons and interactive elements adapt */
+.dark button svg,
+[data-theme="dark"] button svg,
+.dark a svg,
+[data-theme="dark"] a svg {
+  color: hsl(40, 20%, 96%) !important;
+  stroke: hsl(40, 20%, 96%) !important;
+}
+
+/* Dark mode: user icon button background stays light */
+.dark #user-nav-button,
+[data-theme="dark"] #user-nav-button {
+  background-color: hsl(40, 20%, 96%) !important;
+  color: hsl(240, 10%, 4%) !important;
+}
+
+/* Dark mode: user icon button SVG inherits the dark text color */
+.dark #user-nav-button svg,
+[data-theme="dark"] #user-nav-button svg {
+  color: hsl(240, 10%, 4%) !important;
+  stroke: hsl(240, 10%, 4%) !important;
+}
+
+/* Dark mode: starter buttons (pills at bottom) use warm off-white */
+.dark button.rounded-3xl,
+[data-theme="dark"] button.rounded-3xl,
+.dark [class*="starter"] button,
+[data-theme="dark"] [class*="starter"] button {
+  color: hsl(40, 20%, 96%) !important;
+}
+
+/* Dark mode: input bar icons use warm off-white */
+.dark .chat-input svg,
+[data-theme="dark"] .chat-input svg,
+.dark [data-testid="chat-input"] svg,
+[data-theme="dark"] [data-testid="chat-input"] svg,
+.dark [class*="chat-input"] svg,
+[data-theme="dark"] [class*="chat-input"] svg,
+.dark textarea+div svg,
+[data-theme="dark"] textarea+div svg,
+.dark input+div svg,
+[data-theme="dark"] input+div svg {
+  color: hsl(40, 20%, 96%) !important;
+  stroke: hsl(40, 20%, 96%) !important;
+}
+
+/* ============================================
+   MOBILE RESPONSIVE OPTIMIZATIONS
+   Smartphone layout improvements
+   ============================================ */
+
+/* Mobile: screens smaller than 640px */
+@media (max-width: 640px) {
+
+  /* Shrink sidebar to icon-only width */
+  aside[data-testid="sidebar"],
+  div[data-testid="sidebar"],
+  nav[role="navigation"],
+  .mobile-view aside,
+  .mobile-view nav[role="navigation"] {
+    width: 60px !important;
+    min-width: 60px !important;
+    max-width: 60px !important;
+    transition: width 0.3s ease, min-width 0.3s ease;
+    overflow: hidden !important;
+  }
+
+  /* Expand sidebar on hover/focus */
+  aside[data-testid="sidebar"]:hover,
+  div[data-testid="sidebar"]:hover,
+  nav[role="navigation"]:hover,
+  aside[data-testid="sidebar"]:focus-within,
+  div[data-testid="sidebar"]:focus-within,
+  nav[role="navigation"]:focus-within {
+    width: 240px !important;
+    min-width: 240px !important;
+    max-width: 80% !important;
+    overflow: visible !important;
+  }
+
+  /* Hide sidebar text labels on mobile, show only icons */
+  aside[data-testid="sidebar"] .truncate,
+  div[data-testid="sidebar"] .truncate,
+  nav[role="navigation"] .truncate,
+  aside[data-testid="sidebar"] span[class*="text"],
+  div[data-testid="sidebar"] span[class*="text"],
+  nav[role="navigation"] span[class*="text"] {
+    opacity: 0 !important;
+    transition: opacity 0.2s ease;
+  }
+
+  /* Show text on hover */
+  aside[data-testid="sidebar"]:hover .truncate,
+  div[data-testid="sidebar"]:hover .truncate,
+  nav[role="navigation"]:hover .truncate,
+  aside[data-testid="sidebar"]:hover span[class*="text"],
+  div[data-testid="sidebar"]:hover span[class*="text"],
+  nav[role="navigation"]:hover span[class*="text"] {
+    opacity: 1 !important;
+  }
+
+  /* Ensure sidebar icons are visible and properly sized */
+  aside[data-testid="sidebar"] svg,
+  div[data-testid="sidebar"] svg,
+  nav[role="navigation"] svg {
+    min-width: 20px !important;
+    min-height: 20px !important;
+    flex-shrink: 0 !important;
+  }
+
+  /* Ensure chat area doesn't get squished */
+  main {
+    margin-left: 0 !important;
+    width: 100% !important;
+    max-width: 100% !important;
+  }
+
+  /* Reduce padding in messages for mobile */
+  .cl-message {
+    padding: 0.5rem 0.75rem !important;
+  }
+
+  /* Smaller header on mobile */
+  header,
+  div[data-panel="header"] {
+    padding: 0.5rem 0.75rem !important;
+    height: auto !important;
+    min-height: 48px;
+  }
+
+  /* Adjust logo size in header */
+  #cl-ca-logo {
+    height: 32px !important;
+    margin-left: 0.75rem !important;
+  }
+
+  /* Chat profile picker - icon only on mobile (text hidden by JS) */
+  #chat-profiles,
+  button[role="combobox"] {
+    min-width: 44px !important;
+    min-height: 44px !important;
+    padding: 0.25rem !important;
+  }
+
+  /* Hide the chevron arrow next to profile name on mobile */
+  #chat-profiles>svg.lucide-chevron-down,
+  button[role="combobox"]>svg.lucide-chevron-down {
+    display: none !important;
+  }
+
+  /* Hide the Readme/Anleitung button on mobile */
+  #readme-button {
+    display: none !important;
+  }
+
+  /* Make touch targets larger (min 44px) */
+  button {
+    min-height: 44px !important;
+    min-width: 44px !important;
+  }
+
+  /* Smaller font sizes for mobile */
+  body {
+    font-size: 14px !important;
+  }
+
+  /* Message composer adjustments */
+  #chat-settings-open-modal,
+  .cl-message-composer {
+    padding: 0.5rem !important;
+  }
+}
+
+/* Tablet: 641px - 1024px */
+@media (min-width: 641px) and (max-width: 1024px) {
+
+  aside[data-testid="sidebar"],
+  div[data-testid="sidebar"],
+  nav[role="navigation"] {
+    width: 200px !important;
+  }
+}
+
+/* Large screens: ensure sidebar is full width */
+@media (min-width: 1025px) {
+
+  aside[data-testid="sidebar"],
+  div[data-testid="sidebar"],
+  nav[role="navigation"] {
+    width: 260px !important;
+  }
+}
+
+/* ============================================
+   ADDITIONAL MOBILE UX IMPROVEMENTS
+   ============================================ */
+
+/* Prevent horizontal scroll on mobile */
+body {
+  overflow-x: hidden;
+}
+
+/* ============================================
+   iPhone / Small Mobile Fixes (< 640px)
+   ============================================ */
+@media (max-width: 640px) {
+
+  /* --- Header: de-clutter --- */
+  /* Hide text next to user icon, keep icon only */
+  header button svg + span,
+  div[data-panel="header"] button svg + span,
+  header [class*="user"] span:not([class*="icon"]),
+  div[data-panel="header"] [class*="user"] span:not([class*="icon"]) {
+    display: none !important;
+  }
+
+  /* Shrink "Anleitung" / readme button text */
+  #readme-button,
+  button[class*="readme"],
+  [class*="readme-button"] {
+    font-size: 0.7rem !important;
+    padding: 0.15rem 0.4rem !important;
+    min-height: 32px !important;
+    min-width: 32px !important;
+  }
+
+  /* Hide "Anleitung" label text on very small screens, show only icon */
+  @media (max-width: 400px) {
+    #readme-button span,
+    #readme-button [class*="text"] {
+      display: none !important;
+    }
+  }
+
+  /* Smaller avatar in header */
+  header img[alt*="avatar"],
+  div[data-panel="header"] img[alt*="avatar"],
+  header [class*="Avatar"],
+  div[data-panel="header"] [class*="Avatar"] {
+    width: 32px !important;
+    height: 32px !important;
+  }
+
+  /* --- Profile page: stack buttons --- */
+  .profile-actions {
+    flex-direction: column !important;
+    gap: 0.5rem !important;
+  }
+
+  .profile-actions .btn {
+    width: 100% !important;
+  }
+
+  .profile-page {
+    padding: 1rem !important;
+    align-items: flex-start !important;
+  }
+
+  .profile-card {
+    padding: 1.5rem !important;
+    max-width: 100% !important;
+  }
+
+  .profile-header {
+    gap: 0.75rem !important;
+  }
+
+  .profile-avatar {
+    width: 60px !important;
+    height: 60px !important;
+    font-size: 1.25rem !important;
+  }
+
+  .profile-name {
+    font-size: 1.1rem !important;
+  }
+
+  /* --- Anleitung / Readme modal --- */
+  #markdown-dialog,
+  [role="dialog"],
+  [class*="dialog"],
+  [class*="modal"],
+  #readme-modal {
+    max-width: 95vw !important;
+    width: 95vw !important;
+    margin: 0 auto !important;
+    max-height: 85vh !important;
+    overflow-y: auto !important;
+    -webkit-overflow-scrolling: touch !important;
+  }
+
+  /* Ensure modal content is scrollable */
+  #markdown-dialog [class*="content"],
+  [role="dialog"] [class*="content"],
+  [class*="dialog"] > div,
+  [class*="modal"] > div {
+    max-height: 75vh !important;
+    overflow-y: auto !important;
+    padding: 1rem !important;
+  }
+
+  /* --- Chat composer / input bar --- */
+  /* Make the input bar more compact */
+  .cl-message-composer,
+  [data-testid="chat-input"],
+  [class*="composer"] {
+    padding: 0.4rem 0.6rem !important;
+  }
+
+  /* Full width on mobile (overrides the desktop 90% rule).
+     Covers both the default (48rem) and wide (60rem) Chainlit layouts. */
+  [style*="max-width: min(60rem"],
+  [style*="max-width:min(60rem"],
+  [style*="max-width: min(48rem"],
+  [style*="max-width:min(48rem"] {
+    max-width: 100% !important;
+    width: 100% !important;
+  }
+
+  /* Smaller input text */
+  .cl-message-composer textarea,
+  [data-testid="chat-input"] textarea,
+  [class*="composer"] textarea,
+  .cl-message-composer input,
+  [data-testid="chat-input"] input {
+    font-size: 16px !important; /* Prevents iOS zoom on focus */
+    padding: 0.5rem !important;
+  }
+
+  /* --- Starter buttons (quick actions) --- */
+  /* Stack them or make them scroll horizontally */
+  [class*="starter"] {
+    gap: 0.4rem !important;
+  }
+
+  [class*="starter"] button,
+  button[class*="starter"] {
+    font-size: 0.8rem !important;
+    padding: 0.4rem 0.75rem !important;
+    white-space: nowrap !important;
+  }
+
+  /* --- Sidebar touch area --- */
+  /* Sidebar collapsed state - make it easier to tap */
+  aside[data-testid="sidebar"],
+  div[data-testid="sidebar"] {
+    width: 52px !important;
+    min-width: 52px !important;
+  }
+
+  /* Sidebar toggle hamburger */
+  [aria-label*="sidebar"],
+  [aria-label*="menu"],
+  button[class*="sidebar-toggle"] {
+    min-height: 44px !important;
+    min-width: 44px !important;
+  }
+
+  /* --- Dropdown menus (profile picker, theme, etc.) --- */
+  [role="menu"] {
+    max-width: 90vw !important;
+    min-width: 180px !important;
+  }
+
+  [role="menu"] [role="menuitem"] {
+    padding: 0.6rem 0.75rem !important;
+    min-height: 44px !important;
+  }
+
+  /* --- Scrollbar: thinner on mobile --- */
+  ::-webkit-scrollbar {
+    width: 4px !important;
+    height: 4px !important;
+  }
+
+  /* --- Message list: full width, less padding --- */
+  .cl-message,
+  [data-testid="message"] {
+    padding: 0.4rem 0.6rem !important;
+  }
+
+  .cl-message-content,
+  [class*="message-content"] {
+    max-width: 100% !important;
+  }
+
+  /* --- Reduce header overall height --- */
+  header,
+  div[data-panel="header"] {
+    min-height: 44px !important;
+    padding: 0.35rem 0.5rem !important;
+  }
+
+  /* --- Theme toggle button smaller --- */
+  button[aria-label*="theme"],
+  button[aria-label*="dark"],
+  button[aria-label*="light"] {
+    min-height: 36px !important;
+    min-width: 36px !important;
+    padding: 0.3rem !important;
+  }
+}
+
+/* Ensure images and media don't overflow on mobile */
+img,
+video,
+iframe,
+canvas,
+svg {
+  max-width: 100%;
+  height: auto;
+}
+
+/* ============================================
+   iOS SAFE-AREA & NOTCH SUPPORT
+   ============================================ */
+
+/* Header shouldn't overlap the iPhone notch / status bar */
+header,
+div[data-panel="header"] {
+  padding-top: max(0.5rem, env(safe-area-inset-top)) !important;
+}
+
+/* Chat composer shouldn't be hidden by iPhone home indicator */
+.cl-message-composer,
+[data-testid="chat-input"],
+[class*="composer"] {
+  padding-bottom: max(0.5rem, env(safe-area-inset-bottom)) !important;
+}
+
+/* Profile page safe-area padding */
+.profile-page {
+  padding-top: env(safe-area-inset-top);
+  padding-bottom: env(safe-area-inset-bottom);
+}
+
+/* Prevent body scroll lock when modals/dropdowns are open on iOS */
+body.modal-open,
+body[style*="overflow: hidden"] {
+  position: fixed;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+}
+
+/* Touch-friendly button hover states */
+@media (hover: none) and (pointer: coarse) {
+  button:hover {
+    background: transparent !important;
+  }
+
+  button:active {
+    background: rgba(0, 0, 0, 0.1) !important;
+  }
+}
+
+/* Dark mode mobile adjustments */
+@media (max-width: 640px) {
+
+  .dark header,
+  [data-theme="dark"] header,
+  .dark div[data-panel="header"],
+  [data-theme="dark"] div[data-panel="header"] {
+    background: rgba(0, 0, 0, 0.8) !important;
+    backdrop-filter: blur(8px);
+  }
+}
+
+/* Fix for Chainlit's sidebar animation */
+aside,
+nav[role="navigation"] {
+  will-change: width;
+}

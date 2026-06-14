@@ -124,14 +124,14 @@ cot = "full"
 
 # Specify a CSS file that can be used to customize the user interface.
 # The CSS file can be served from the public directory or via an external link.
-custom_css = "/public/ca1-theme.css"
+custom_css = "/public/ca1-theme.css?v=1"
 
 # Specify additional attributes for a custom CSS file
 # custom_css_attributes = "media=\"print\""
 
 # Specify a JavaScript file that can be used to customize the user interface.
 # The JavaScript file can be served from the public directory.
-custom_js = "/public/chainlit-custom.js"
+custom_js = "/public/chainlit-custom.js?v=1"
 
 # The style of alert boxes. Can be "classic" or "modern".
 alert_style = "classic"
@@ -170,7 +170,7 @@ default_avatar_file_url = "/public/avatar.svg"
 [[UI.header_links]]
     name = "profile"
     display_name = "My Account"
-    icon_url = "/public/icon-account.svg"
+    icon_url = "/public/user-round.svg"
     url = "/profile"
     target = "_self"
 

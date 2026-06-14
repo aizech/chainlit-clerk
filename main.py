@@ -198,8 +198,8 @@ async def api_checkout(request: Request):
                 "quantity": 1,
             }],
             mode="subscription",
-            success_url=f"{os.environ.get('APP_DOMAIN', 'http://localhost:8000')}/profile?checkout=success",
-            cancel_url=f"{os.environ.get('APP_DOMAIN', 'http://localhost:8000')}/pricing",
+            success_url=f"{os.environ.get('APP_DOMAIN', 'http://localhost:8001')}/profile?checkout=success",
+            cancel_url=f"{os.environ.get('APP_DOMAIN', 'http://localhost:8001')}/pricing",
             metadata={"clerk_user_id": user_id},
         )
         return {"checkout_url": session.url}
@@ -222,4 +222,4 @@ mount_chainlit(app=app, target="home.py", path="/chat")
 
 if __name__ == "__main__":
     import uvicorn
-    uvicorn.run(app, host="0.0.0.0", port=8000)
+    uvicorn.run(app, host="0.0.0.0", port=8001)
