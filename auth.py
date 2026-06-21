@@ -1,4 +1,5 @@
 """Shared Clerk authentication utilities."""
+
 import os
 from typing import Optional
 
@@ -36,7 +37,7 @@ def get_jwks() -> dict:
     response = requests.get(
         CLERK_JWKS_URL,
         headers={"Authorization": f"Bearer {CLERK_SECRET_KEY}"},
-        timeout=30
+        timeout=30,
     )
     response.raise_for_status()
     return response.json()
@@ -57,7 +58,7 @@ def verify_clerk_token(token: str) -> Optional[dict]:
             token,
             key,
             algorithms=[ALGORITHMS.RS256],
-            options={"verify_signature": True, "verify_aud": False}
+            options={"verify_signature": True, "verify_aud": False},
         )
         return claims
     except (JWTError, requests.RequestException, KeyError):
@@ -151,5 +152,5 @@ def parse_cookie(cookie_str: str, name: str) -> Optional[str]:
     for cookie in cookie_str.split(";"):
         cookie = cookie.strip()
         if cookie.startswith(f"{name}="):
-            return cookie[len(name) + 1:]
+            return cookie[len(name) + 1 :]
     return None

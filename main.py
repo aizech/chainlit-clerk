@@ -11,8 +11,12 @@ import stripe
 load_dotenv()
 
 # Configuration
-CLERK_PUBLISHABLE_KEY = os.environ.get("CLERK_PUBLISHABLE_KEY") or os.environ.get("NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY")
-CLERK_DOMAIN = os.environ.get("OAUTH_CLERK_DOMAIN", "https://neutral-flounder-99.clerk.accounts.dev")
+CLERK_PUBLISHABLE_KEY = os.environ.get("CLERK_PUBLISHABLE_KEY") or os.environ.get(
+    "NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY"
+)
+CLERK_DOMAIN = os.environ.get(
+    "OAUTH_CLERK_DOMAIN", "https://neutral-flounder-99.clerk.accounts.dev"
+)
 
 from auth import fetch_clerk_user, fetch_clerk_user_billing, verify_clerk_token
 
@@ -193,10 +197,12 @@ async def api_checkout(request: Request):
     try:
         session = stripe.checkout.Session.create(
             customer_email=email or None,
-            line_items=[{
-                "price": CLERK_PRO_PRICE_ID,
-                "quantity": 1,
-            }],
+            line_items=[
+                {
+                    "price": CLERK_PRO_PRICE_ID,
+                    "quantity": 1,
+                }
+            ],
             mode="subscription",
             success_url=f"{os.environ.get('APP_DOMAIN', 'http://localhost:8001')}/profile?checkout=success",
             cancel_url=f"{os.environ.get('APP_DOMAIN', 'http://localhost:8001')}/pricing",
@@ -217,9 +223,11 @@ async def logout():
 
 # Mount Chainlit at /chat
 from chainlit.utils import mount_chainlit
+
 mount_chainlit(app=app, target="home.py", path="/chat")
 
 
 if __name__ == "__main__":
     import uvicorn
+
     uvicorn.run(app, host="0.0.0.0", port=8001)

@@ -1,9 +1,15 @@
 """Chainlit entry point with Clerk cookie-based login via login.html."""
+
 from typing import Optional
 
 import chainlit as cl
 
-from auth import fetch_clerk_user, fetch_clerk_user_billing, parse_cookie, verify_clerk_token
+from auth import (
+    fetch_clerk_user,
+    fetch_clerk_user_billing,
+    parse_cookie,
+    verify_clerk_token,
+)
 
 
 @cl.header_auth_callback
@@ -42,7 +48,7 @@ def header_auth_callback(headers: dict) -> Optional[cl.User]:
             "clerk_user_id": user_id,
             "plan": billing.get("plan", "Free"),
             "features": billing.get("features", []),
-        }
+        },
     )
 
 
@@ -63,8 +69,8 @@ async def on_chat_resume(thread):
     """Restore user info on WebSocket reconnect — do not re-send welcome."""
     user = cl.user_session.get("user")
     if user:
-        cl.user_session.set("name", user.metadata.get('name') or user.identifier)
-        cl.user_session.set("email", user.metadata.get('email', ''))
+        cl.user_session.set("name", user.metadata.get("name") or user.identifier)
+        cl.user_session.set("email", user.metadata.get("email", ""))
 
 
 @cl.on_chat_start
@@ -74,11 +80,11 @@ async def on_chat_start():
     if not user:
         return
 
-    name = user.metadata.get('name') or user.identifier
-    email = user.metadata.get('email', '')
+    name = user.metadata.get("name") or user.identifier
+    email = user.metadata.get("email", "")
     cl.user_session.set("name", name)
     cl.user_session.set("email", email)
-    cl.user_session.set("plan", user.metadata.get('plan', 'Free'))
+    cl.user_session.set("plan", user.metadata.get("plan", "Free"))
     cl.user_session.set("agent_count", 0)
 
 
@@ -91,11 +97,11 @@ async def on_message(message: cl.Message):
         await cl.Message(content="Authentication required").send()
         return
 
-    plan = user.metadata.get('plan', 'Free')
+    plan = user.metadata.get("plan", "Free")
 
-    if plan == 'Free':
-        count = cl.user_session.get('agent_count', 0) + 1
-        cl.user_session.set('agent_count', count)
+    if plan == "Free":
+        count = cl.user_session.get("agent_count", 0) + 1
+        cl.user_session.set("agent_count", count)
         if count > 2:
             nudge = (
                 "You've reached your Free plan limit of 2 agents. "
